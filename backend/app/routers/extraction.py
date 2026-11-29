@@ -1227,32 +1227,68 @@ async def upload_tolerance_jpg(
         raise HTTPException(400, "Uploaded tolerance image is empty.")
     import io as _io
     img = _PILImage.open(_io.BytesIO(raw)).convert("RGB")
-    hits = _scan_multi_angle_multi_dim(img, upscale=2.0)
-    full_text = " ".join(h["text"] for h in hits)
+    hits = _scan_multi_angle_multi_dim(img, upscale=2.5)
+    raw_text = " ".join(str(h.get("text", "")) for h in hits if h.get("text"))
+    clean_text = (
+        raw_text.replace("??", "?")
+        .replace("+/-", "?")
+        .replace("+/-", "?")
+        .replace("???", "-")
+        .replace("???", "-")
+        .replace("?", "-")
+        .replace("?", "-")
+    )
 
     rules = []
-    for m in _re.finditer(
-        r"(\d+(?:\.\d+)?)\s*(?:-|to|–|~)\s*(\d+(?:\.\d+)?)\s*(?:±|\+/-)\s*(\d+(?:\.\d+)?)",
-        full_text,
-        _re.I,
+    seen = set()
+
+    # Pattern A: inline min - max ? tol (e.g., 0.5 - 6 ?0.05 or 10 to 30 +/- 0.1)
+    for m in re.finditer(
+        r"(\d+(?:\.\d+)?)\s*(?:-|to|~)\s*(\d+(?:\.\d+)?)\s*(?:?|\+/-)\s*(\d+(?:\.\d+)?)",
+        clean_text,
+        re.I,
     ):
         lo, hi, tol = float(m.group(1)), float(m.group(2)), float(m.group(3))
-        if hi >= lo:
-            rules.append({
-                "min_val": lo,
-                "max_val": hi,
-                "upr_tol": tol,
-                "lwr_tol": tol,
-                "source": file.filename or "Tolerance JPG",
-            })
+        if hi >= lo and tol > 0:
+            key = (lo, hi, tol)
+            if key not in seen:
+                seen.add(key)
+                rules.append({
+                    "min_val": lo,
+                    "max_val": hi,
+                    "upr_tol": tol,
+                    "lwr_tol": tol,
+                    "source": file.filename or "Tolerance JPG",
+                })
+
+    # Pattern B: table-style pairs of ranges (a - b) and tolerances (?x) in same OCR text
+    if not rules:
+        ranges = []
+        for rm in re.finditer(r"(\d+(?:\.\d+)?)\s*(?:-|to|~)\s*(\d+(?:\.\d+)?)", clean_text, re.I):
+            lo, hi = float(rm.group(1)), float(rm.group(2))
+            if hi > lo:
+                ranges.append((lo, hi))
+        tols = [float(tm.group(1)) for tm in re.finditer(r"(?:?|\+/-)\s*(\d+(?:\.\d+)?)", clean_text, re.I)]
+        for idx, (lo, hi) in enumerate(ranges):
+            tol = tols[idx] if idx < len(tols) else (tols[-1] if tols else 0.1)
+            key = (lo, hi, tol)
+            if key not in seen:
+                seen.add(key)
+                rules.append({
+                    "min_val": lo,
+                    "max_val": hi,
+                    "upr_tol": tol,
+                    "lwr_tol": tol,
+                    "source": file.filename or "Tolerance JPG",
+                })
 
     if rules:
         _CUSTOM_TOL_FILE.write_text(_json.dumps(rules, indent=2), encoding="utf-8")
 
     return {
         "ok": True,
-        "ocr_text": full_text[:500],
-        "rules": _load_custom_tol_rules(),
+        "ocr_text": clean_text[:600],
+        "rules": rules,
     }
 
 
