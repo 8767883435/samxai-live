@@ -191,8 +191,7 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
 
 
 def _norm_header(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("
-", " ").replace("", " ")).strip().lower()
+    return re.sub(r"\s+", " ", text.replace("\n", " ").replace("\n", " ")).strip().lower()
 
 
 def copy_cell_style(src_cell, dst_cell) -> None:
