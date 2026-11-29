@@ -1020,6 +1020,12 @@ export default function BalloonWorkspace({
 
   const tabScale = Number(prefs.tabScale) || 1.0;
 
+  async function exportSahneyExcel() {
+    if (typeof exportInspectionPlanFromWindow === "function") {
+      return exportInspectionPlanFromWindow();
+    }
+  }
+
   return (
     <section
       onMouseMove={onGlobalMouseMove}
