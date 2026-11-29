@@ -206,7 +206,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
           )}
           {activeDrawing && items.length > 0 && (
             <button type="button" className="secondary" onClick={onOpenReports}>
-              All Reports â†’
+              All Reports →
             </button>
           )}
           <button type="button" className="secondary" onClick={onOpenInstruments}>
@@ -259,7 +259,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
             </div>
             <div className="btn-row" style={{ marginTop: 0 }}>
               <button type="submit" className="primary" disabled={busy}>
-                {busy ? "Generatingâ€¦" : items.length > 0 ? "Sync / Refresh Plan" : "Generate Inspection Plan"}
+                {busy ? "Generating…" : items.length > 0 ? "Sync / Refresh Plan" : "Generate Inspection Plan"}
               </button>
               {unapprovedCount > 0 && (
                 <button type="button" className="secondary" disabled={busy} onClick={approveAllInstruments}>
@@ -304,7 +304,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
             </div>
 
             <p className="muted" style={{ fontSize: ".83rem", marginTop: 0 }}>
-              Upload your own <code>.xlsx</code> format with <strong>Upload My Excel Format</strong>â€”when you export, Q-LENS AI scans column headings and writes your data directly into that uploaded sheet.
+              Upload your own <code>.xlsx</code> format with <strong>Upload My Excel Format</strong>—when you export, Q-LENS AI scans column headings and writes your data directly into that uploaded sheet.
             </p>
 
             {visibleItems.length === 0 ? (
@@ -339,16 +339,16 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
                       <td>
                         <strong>{row.nominal_text}</strong>
                         <div className="muted" style={{ fontSize: ".75rem" }}>
-                          {row.dim_type} Â· {row.tol_source || "â€”"}
+                          {row.dim_type} · {row.tol_source || "—"}
                         </div>
                       </td>
                       <td style={{ whiteSpace: "nowrap" }}>
                         {row.min_limit !== null && row.max_limit !== null ? (
                           <span>
-                            {row.min_limit} â€“ {row.max_limit} {row.unit}
+                            {row.min_limit} – {row.max_limit} {row.unit}
                           </span>
                         ) : (
-                          "â€”"
+                          "—"
                         )}
                       </td>
                       <td>
@@ -374,7 +374,7 @@ export default function InspectionPlan({ activeDrawing, onSelectDrawing, onOpenL
                               })
                             }
                           >
-                            <option value="">â€” Select instrument â€”</option>
+                            <option value="">— Select instrument —</option>
                             {instruments.map((ins) => (
                               <option key={ins.id} value={ins.id}>
                                 [{ins.code}] {ins.name}
