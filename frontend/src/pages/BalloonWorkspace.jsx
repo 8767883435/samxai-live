@@ -531,8 +531,8 @@ export default function BalloonWorkspace({
             `Title Block Captured: DWG=${p.drawing_no || "—"}, Rev=${p.revision || "—"}, Part=${p.part_no || ""} ${p.part_name || ""}, Mat=${p.material || "—"}`
           );
           setInteractionMode("pan");
-        } else {
-          const addedList = await api(`/drawings/${activeDrawing.id}/dimensions/magic-view-ocr`, {
+} else {
+          let addedList = await api(`/drawings/${activeDrawing.id}/dimensions/magic-view-ocr`, {
             method: "POST",
             body: {
               page_no: page,
@@ -544,27 +544,28 @@ export default function BalloonWorkspace({
               is_magic_view: modeUsed === "magic_view",
             },
           });
+          if (!Array.isArray(addedList) || addedList.length === 0) {
+            const added = await api(`/drawings/${activeDrawing.id}/dimensions/crop-ocr`, {
+              method: "POST",
+              body: {
+                page_no: page,
+                x: x0,
+                y: y0,
+                w: Math.max(0.015, w),
+                h: Math.max(0.015, h),
+              },
+            });
+            addedList = added ? [added] : [];
+          }
           await refreshAll();
-          if (addedList && addedList.length > 0) {
-            setSelectedId(addedList[addedList.length - 1].id);
-            setMsg(`Captured ${addedList.length} dimension(s) sequentially!`);
+          const lastItem = Array.isArray(addedList) && addedList.length > 0 ? addedList[addedList.length - 1] : null;
+          if (lastItem?.id) {
+            setSelectedId(lastItem.id);
+            setMsg(`Captured #${lastItem.item_no}: ${lastItem.nominal_text || lastItem.raw_text || "Dimension"}`);
           } else {
-            setMsg("No text detected in selected area—try Magic View OCR or add manually.");
+            setMsg("No clear dimension text detected in the selected area. Try dragging slightly wider around the value.");
           }
         }
-        const added = await api(`/drawings/${activeDrawing.id}/dimensions/crop-ocr`, {
-          method: "POST",
-          body: {
-            page_no: page,
-            x: x0,
-            y: y0,
-            w: Math.max(0.015, w),
-            h: Math.max(0.015, h),
-          },
-        });
-        await refreshAll();
-        setSelectedId(added.id);
-        setMsg(`Auto-OCR captured "${added.nominal_text || added.raw_text}" and added Balloon #${added.item_no}.`);
       } catch (err) {
         setError(err.message);
       } finally {
