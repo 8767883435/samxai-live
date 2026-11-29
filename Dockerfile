@@ -3,7 +3,7 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ ./
-RUN npm run build
+RUN npm install --no-save @rollup/rollup-linux-x64-gnu && npm run build
 
 FROM python:3.11-slim
 WORKDIR /app/backend
