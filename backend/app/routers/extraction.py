@@ -1,3 +1,4 @@
+import gc
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -113,7 +114,16 @@ def run_ai_extraction(
     if path.parent != UPLOAD_DIR.resolve() or not path.is_file():
         raise HTTPException(404, "Drawing file missing on disk.")
 
-    extracted = extract_dimensions_from_file(path)
+    try:
+        extracted = extract_dimensions_from_file(path)
+    except MemoryError:
+        gc.collect()
+        raise HTTPException(503, "Drawing is too large or high-resolution for current server memory. Try a cropped region or smaller image.")
+    except Exception as exc:
+        gc.collect()
+        raise HTTPException(500, f"AI extraction failed: {exc}")
+    finally:
+        gc.collect()
 
     if replace_existing:
         db.execute(delete(DrawingDimension).where(DrawingDimension.drawing_id == drawing.id))

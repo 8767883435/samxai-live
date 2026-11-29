@@ -15,6 +15,7 @@ Captures:
 """
 
 from __future__ import annotations
+import gc
 
 import io
 import re
@@ -731,5 +732,8 @@ def extract_dimensions_from_file(path: Path) -> list[ExtractedItem]:
         seen_spatial.append((item.page_no, norm_str, item.bbox))
         items.append(item)
 
+    if len(items) > 250:
+        items = items[:250]
     _assign_balloon_positions(items)
+    gc.collect()
     return items
