@@ -482,8 +482,12 @@ except Exception:
 
 try:
     import numpy as _np
-    from rapidocr_onnxruntime import RapidOCR as _RapidOCR
-    _multi_ocr_engine = _RapidOCR()
+    from app.services.extractor import _ocr_engine as _shared_ocr
+    if _shared_ocr is not None:
+        _multi_ocr_engine = _shared_ocr
+    else:
+        from rapidocr_onnxruntime import RapidOCR as _RapidOCR
+        _multi_ocr_engine = _RapidOCR()
 except Exception:
     _np = None
     _multi_ocr_engine = None
@@ -540,7 +544,7 @@ def _load_page_pil_for_magic(src_path, page_no: int):
         pdf_doc = _pdfium.PdfDocument(str(src_path))
         try:
             idx = min(max(0, page_no - 1), len(pdf_doc) - 1)
-            bmp = pdf_doc[idx].render(scale=3.0)
+            bmp = pdf_doc[idx].render(scale=1.8)
             return bmp.to_pil().convert("RGB")
         finally:
             pdf_doc.close()
@@ -958,9 +962,9 @@ def reocr_adjusted_dimension_box(
     bottom = max(top + 1, min(ih, int((payload.bbox_y + payload.bbox_h) * ih)))
     crop_img = img.crop((left, top, right, bottom))
 
-    hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.2)
+    hits = _scan_multi_angle_multi_dim(crop_img, upscale=1.8)
     if not hits:
-        hits = _scan_multi_angle_multi_dim(crop_img, upscale=3.5)
+        hits = _scan_multi_angle_multi_dim(crop_img, upscale=1.8)
 
     dim.bbox_x = round(payload.bbox_x, 4)
     dim.bbox_y = round(payload.bbox_y, 4)
@@ -1081,9 +1085,9 @@ def magic_view_ocr(
 
         hits = _scan_multi_angle_multi_dim(crop_img, upscale=1.6 if payload.is_magic_view else 1.3)
         if not hits:
-            hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.8)
+            hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.0)
         if not hits and payload.is_magic_view:
-            hits = _scan_multi_angle_multi_dim(crop_img, upscale=3.8)
+            hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.4)
 
         cleaned_hits = []
         skip_next = False
@@ -1351,7 +1355,7 @@ def extract_title_block_metadata(
 
     hits = _scan_multi_angle_multi_dim(crop_img, upscale=1.8)
     if not hits:
-        hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.8)
+        hits = _scan_multi_angle_multi_dim(crop_img, upscale=2.0)
 
     lines = [h["text"] for h in hits if h.get("text")]
     parsed = _parse_title_block_fields(lines)

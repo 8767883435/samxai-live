@@ -56,7 +56,7 @@ def _render_drawing_pages_with_balloons(drawing: Drawing, file_path: Path) -> li
         pdf_doc = pdfium.PdfDocument(str(file_path))
         try:
             for idx in range(len(pdf_doc)):
-                bmp = pdf_doc[idx].render(scale=2.2)
+                bmp = pdf_doc[idx].render(scale=1.6)
                 raw_pages.append(bmp.to_pil().convert("RGB"))
         finally:
             pdf_doc.close()

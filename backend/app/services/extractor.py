@@ -275,7 +275,7 @@ def _collect_tokens_from_pdf(path: Path) -> list[TextToken]:
                 tokens.extend(_collect_vector_tokens_with_boxes(pdf_doc, page_idx))
                 if _ocr_engine is not None:
                     page = pdf_doc[page_idx]
-                    bitmap = page.render(scale=3.0)
+                    bitmap = page.render(scale=1.8)
                     pil_img = _enhance_for_ocr(bitmap.to_pil())
                     tokens.extend(_run_ocr_pass(pil_img, page_no=page_idx + 1, rotate_ccw_90=False))
                     tokens.extend(_run_ocr_pass(pil_img, page_no=page_idx + 1, rotate_ccw_90=True))
@@ -301,7 +301,7 @@ def _collect_tokens_from_image(path: Path) -> list[TextToken]:
             rgb = frame.convert("RGB")
             w, h = rgb.size
             if max(w, h) < 2200:
-                scale = 2200 / max(w, h)
+                scale = 1600 / max(w, h)
                 rgb = rgb.resize((int(w * scale), int(h * scale)), Image.Resampling.LANCZOS)
             enhanced = _enhance_for_ocr(rgb)
             tokens.extend(_run_ocr_pass(enhanced, page_no=idx, rotate_ccw_90=False))
@@ -594,7 +594,7 @@ def extract_from_cropped_region(
 
     ext = path.suffix.lower()
     if ext == ".pdf":
-        full_img = _render_pdf_page_image(path, page_no=page_no, scale=3.5)
+        full_img = _render_pdf_page_image(path, page_no=page_no, scale=2.0)
     else:
         with Image.open(path) as img:
             frames = list(ImageSequence.Iterator(img))

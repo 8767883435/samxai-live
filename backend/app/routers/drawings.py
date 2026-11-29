@@ -327,7 +327,7 @@ def preview_drawing_page(
         pdf_doc = pdfium.PdfDocument(str(path))
         try:
             idx = min(max(0, page - 1), len(pdf_doc) - 1)
-            bitmap = pdf_doc[idx].render(scale=2.0)
+            bitmap = pdf_doc[idx].render(scale=1.5)
             pil_img = bitmap.to_pil().convert("RGB")
             buf = io.BytesIO()
             pil_img.save(buf, format="PNG")
@@ -377,7 +377,7 @@ def rotate_drawing_permanent(
             raise HTTPException(400, "pypdfium2 is required to rotate PDFs.")
         pdf_doc = pdfium.PdfDocument(str(path))
         try:
-            bmp = pdf_doc[0].render(scale=2.2)
+            bmp = pdf_doc[0].render(scale=1.6)
             pil_img = bmp.to_pil().convert("RGB")
         finally:
             pdf_doc.close()
