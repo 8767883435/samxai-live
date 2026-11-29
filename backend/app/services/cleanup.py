@@ -86,3 +86,8 @@ def purge_storage(temp_age_sec: int = 3, upload_age_sec: int = 60, keep_uploads:
     for udir in UPLOAD_DIRS:
         _prune_dir(udir, max_age_sec=upload_age_sec, keep_latest=keep_uploads)
     free_ram()
+
+
+def run_cleanup(*args, **kwargs):
+    """Automatic deletion is disabled; uploaded files remain saved until explicitly deleted by the user."""
+    return {"deleted_files": 0, "auto_delete_disabled": True}

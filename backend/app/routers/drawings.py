@@ -223,6 +223,7 @@ def update_drawing(
 def delete_drawing(
     drawing_id: int,
     force: bool = Query(default=False),
+    delete_file: bool = Query(default=False),
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ):
@@ -230,7 +231,7 @@ def delete_drawing(
     if not force and dim_count > 0:
         raise HTTPException(
             409,
-            f"Drawing has {dim_count} captured balloons/dimensions. Finish inspection or pass force=true to delete permanently.",
+            f"Drawing has {dim_count} captured balloons/dimensions. Keep drawing or pass force=true to delete.",
         )
     drawing = db.get(Drawing, drawing_id)
     if not drawing:
@@ -244,7 +245,8 @@ def delete_drawing(
     db.delete(drawing)
     db.commit()
 
-    if stored:
+    # Uploaded files remain on disk unless delete_file=true is explicitly requested
+    if delete_file and stored:
         target = (UPLOAD_DIR / stored).resolve()
         if target.parent == UPLOAD_DIR.resolve() and target.is_file():
             try:
@@ -253,7 +255,7 @@ def delete_drawing(
                 pass
 
     log_activity(db, admin, "drawing_deleted", label)
-    return {"ok": True, "deleted_id": drawing_id}
+    return {"ok": True, "deleted_id": drawing_id, "file_kept": not delete_file}
 
 @router.get("/{drawing_id}/revisions", response_model=list[DrawingOut])
 def drawing_revisions(drawing_id: int, db: Session = Depends(get_db), _: User = Depends(current_user)):
