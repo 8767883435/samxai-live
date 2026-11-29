@@ -1,9 +1,9 @@
 ﻿FROM node:20-slim AS frontend-build
 WORKDIR /app/frontend
-COPY frontend/package*.json ./
+COPY frontend/package.json ./
 RUN npm install
 COPY frontend/ ./
-RUN npm install --no-save @rollup/rollup-linux-x64-gnu && npm run build
+RUN npm run build
 
 FROM python:3.11-slim
 WORKDIR /app/backend
