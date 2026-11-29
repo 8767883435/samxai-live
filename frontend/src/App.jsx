@@ -42,19 +42,26 @@ export default function App() {
 
   useEffect(() => {
     const m = window.location.hash.match(/^#balloon-studio\/(\d+)$/);
-    if (m && user) {
+    if (m && user && !booting) {
       const targetId = Number(m[1]);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } else {
+        window.location.hash = "";
+      }
       api(`/drawings/${targetId}`)
         .then((d) => {
-          setActiveDrawing(d);
-          setAutoExtractOnWindow(false);
-          setBalloonWindowOpen(true);
+          if (d && d.id) {
+            setActiveDrawing(d);
+            setAutoExtractOnWindow(false);
+            setBalloonWindowOpen(true);
+          }
         })
-        .catch((err) => {
-          console.error("Failed to load drawing in new tab:", err);
+        .catch(() => {
+          setBalloonWindowOpen(false);
         });
     }
-  }, [user]);
+  }, [user, booting]);
 
   useEffect(() => {
     if (getToken()) {

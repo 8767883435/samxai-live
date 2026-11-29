@@ -223,7 +223,7 @@ export default function BalloonWorkspace({
     api(`/drawings/${activeDrawing.id}/dimensions`)
       .then((existingDims) => {
         setDims(existingDims);
-        if (autoExtractOnOpen && existingDims.length === 0) {
+        if ((autoExtractOnOpen || existingDims.length === 0) && !activeDrawing?._autoTried) {
           runExtractionInternal(activeDrawing, true);
         }
       })
@@ -286,25 +286,6 @@ export default function BalloonWorkspace({
     setDims(list);
   }
 
-  async function runExtractionInternal(targetDrawing, silentIfNoDims = false) {
-    setBusy(true);
-    setError("");
-    try {
-      const extracted = await api(`/drawings/${targetDrawing.id}/extract?replace_existing=true`, {
-        method: "POST",
-      });
-      setDims(extracted);
-      const d = await api(`/drawings/${targetDrawing.id}`);
-      onSelectDrawing(d);
-      if (!silentIfNoDims || extracted.length > 0) {
-        setMsg(`Captured ${extracted.length} dimensions & notes with sequential balloons.`);
-      }
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function handleSizeChange(nextSize) {
     const sz = Number(nextSize);
@@ -1022,7 +1003,7 @@ export default function BalloonWorkspace({
     setChatMessages((prev) => [...prev, { role: "user", text: q }, { role: "bot", text: reply }]);
   }
 
-  const pageDims = dims.filter((d) => d.page_no === page);
+  const pageDims = dims.filter((d) => (d.page_no ?? 1) === page);
   const activeCropRect =
     cropStart && cropCurrent
       ? {

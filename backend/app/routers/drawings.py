@@ -220,7 +220,71 @@ def update_drawing(
 
 
 @router.delete("/{drawing_id}")
-def delete_drawing(drawing_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+def delete_drawing(
+    drawing_id: int,
+    force: bool = Query(default=False),
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    dim_count = len(db.scalars(select(DrawingDimension).where(DrawingDimension.drawing_id == drawing_id)).all())
+    if not force and dim_count > 0:
+        raise HTTPException(
+            409,
+            f"Drawing has {dim_count} captured balloons/dimensions. Finish inspection or pass force=true to delete permanently.",
+        )
+    drawing = db.get(Drawing, drawing_id)
+    if not drawing:
+        raise HTTPException(404, "Drawing not found.")
+    return to_drawing_out(drawing)
+
+
+@router.patch("/{drawing_id}", response_model=DrawingOut)
+def update_drawing(
+    drawing_id: int,
+    body: DrawingUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    drawing = db.get(Drawing, drawing_id)
+    if not drawing:
+        raise HTTPException(404, "Drawing not found.")
+
+    data = body.model_dump(exclude_unset=True)
+    if "status" in data and data["status"] not in DRAWING_STATUSES:
+        raise HTTPException(400, f"Invalid status. Choose one of: {', '.join(DRAWING_STATUSES)}.")
+    if "revision_of_id" in data and data["revision_of_id"] is not None:
+        if data["revision_of_id"] == drawing.id:
+            raise HTTPException(400, "A drawing cannot be a revision of itself.")
+        if not db.get(Drawing, data["revision_of_id"]):
+            raise HTTPException(404, "Parent drawing not found.")
+
+    for k, v in data.items():
+        setattr(drawing, k, v.strip() if isinstance(v, str) else v)
+
+    if "general_tolerance" in data:
+        for dim in drawing.dimensions or []:
+            resolve_dimension_tolerance(dim, drawing.general_tolerance)
+
+    drawing.updated_at = utcnow()
+    db.commit()
+    db.refresh(drawing)
+
+    verb = "drawing_verified" if data.get("status") == "verified" else "drawing_updated"
+    log_activity(db, user, verb, f"{drawing.drawing_no or drawing.original_filename} (Rev {drawing.revision})")
+    return to_drawing_out(drawing)
+
+
+@router.delete("/{drawing_id}")
+def delete_drawing(drawing_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin),
+    force: bool = Query(default=False),
+):
+    dim_count = len(db.scalars(select(DrawingDimension).where(DrawingDimension.drawing_id == drawing_id)).all())
+    if not force and dim_count > 0:
+        raise HTTPException(
+            409,
+            f"Drawing has {dim_count} captured balloons/dimensions. Finish inspection or pass force=true to delete permanently.",
+        )
+):
     drawing = db.get(Drawing, drawing_id)
     if not drawing:
         raise HTTPException(404, "Drawing not found.")
