@@ -389,6 +389,17 @@ export default function BalloonWorkspace({
     setDraggingBalloonId(dim.id);
   }
 
+  
+  function getClampedCropPoint(e) {
+    const el = canvasRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    return { x, y };
+  }
+
   function onCanvasMouseDown(e) {
     if (!activeDrawing) return;
     const pt = clientToNormalized(e);
@@ -419,12 +430,16 @@ export default function BalloonWorkspace({
     }
 
     if (cropStart) {
-      const pt = clientToNormalized(e);
+      const pt = getClampedCropPoint(e) || clientToNormalized(e);
       if (pt) setCropCurrent(pt);
     }
   }
 
   async function onGlobalMouseUp() {
+    if (cropStart && cropCurrent && activeDrawing) {
+      await onStageMouseUp();
+      return;
+    }
     barDragRef.current = null;
     inspDragRef.current = null;
     watchDragRef.current = null;
