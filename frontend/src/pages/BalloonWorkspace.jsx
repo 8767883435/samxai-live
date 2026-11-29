@@ -390,6 +390,30 @@ export default function BalloonWorkspace({
   }
 
   
+  
+  useEffect(() => {
+    if (!cropStart) return;
+    function handleWinMove(ev) {
+      const pt = getClampedCropPoint(ev) || clientToNormalized(ev);
+      if (pt) setCropCurrent(pt);
+    }
+    function handleWinUp(ev) {
+      const pt = getClampedCropPoint(ev) || clientToNormalized(ev);
+      if (pt) {
+        setCropCurrent(pt);
+      }
+      setTimeout(() => {
+        onStageMouseUp();
+      }, 0);
+    }
+    window.addEventListener("mousemove", handleWinMove);
+    window.addEventListener("mouseup", handleWinUp);
+    return () => {
+      window.removeEventListener("mousemove", handleWinMove);
+      window.removeEventListener("mouseup", handleWinUp);
+    };
+  }, [cropStart, cropCurrent, interactionMode, activeDrawing, ocrPaused]);
+
   function getClampedCropPoint(e) {
     const el = canvasRef.current;
     if (!el) return null;
@@ -400,24 +424,6 @@ export default function BalloonWorkspace({
     return { x, y };
   }
 
-  function onCanvasMouseDown(e) {
-    if (!activeDrawing) return;
-    const pt = clientToNormalized(e);
-    if (!pt) return;
-
-    if (interactionMode === "crop_ocr") {
-      e.preventDefault();
-      setCropStart(pt);
-      setCropCurrent(pt);
-      return;
-    }
-
-    if (interactionMode === "place_balloon") {
-      setPendingPoint(pt);
-      setNewCallout("");
-      setNewQty(1);
-    }
-  }
 
   function onStageMouseMove(e) {
     if (draggingBalloonId) {
@@ -1045,7 +1051,7 @@ export default function BalloonWorkspace({
     <>
       <div className="samx-cad-brand-pill"><img src="/logo-dark.png" alt="SAMX QA LENSE" /><span>CAD Studio</span></div>
     <section
-      onMouseMove={onGlobalMouseMove}
+      onMouseMove={(e) => { onGlobalMouseMove(e); onStageMouseMove(e); }}
       onMouseUp={onGlobalMouseUp}
       style={
         isPopupWindow
