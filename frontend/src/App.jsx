@@ -106,7 +106,7 @@ export default function App() {
     <div className="shell">
       <button className="menu-btn" onClick={() => setMenu(!menu)} aria-label="Toggle navigation">Menu</button>
       <nav className={`side ${menu ? "open" : ""}`} aria-label="Modules">
-        <div className="brand"><span className="brand-mark">Q</span><span>Q-LENS AI</span></div>
+        <div className="brand"><span className="brand-mark">Q</span><span className="samx-nav-brand"><img src="/logo.png" alt="SAMX QA LENSE" className="samx-nav-logo" /><span>SAMX QA LENSE</span></span></div>
         <ul>
           {MODULES.map((m, i) => (
             <li key={m.id}>

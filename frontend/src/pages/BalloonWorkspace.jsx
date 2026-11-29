@@ -1027,6 +1027,8 @@ export default function BalloonWorkspace({
   }
 
   return (
+    <>
+      <div className="samx-cad-brand-pill"><img src="/logo-dark.png" alt="SAMX QA LENSE" /><span>CAD Studio</span></div>
     <section
       onMouseMove={onGlobalMouseMove}
       onMouseUp={onGlobalMouseUp}
@@ -1682,7 +1684,7 @@ export default function BalloonWorkspace({
                 const bIntensity = Number(prefs.borderIntensity) ?? 1.0;
 
                 return (
-                  <div
+                  <div className="samx-cad-workspace"
                     key={d.id}
                     className={`draw-balloon ${selectedId === d.id ? "on" : ""}`}
                     onMouseDown={(e) => onBalloonMouseDown(e, d)}
@@ -2038,5 +2040,6 @@ export default function BalloonWorkspace({
         </div>
       )}
     </section>
+    </>
   );
 }
