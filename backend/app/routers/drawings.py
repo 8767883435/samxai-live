@@ -284,7 +284,6 @@ def delete_drawing(drawing_id: int, db: Session = Depends(get_db), admin: User =
             409,
             f"Drawing has {dim_count} captured balloons/dimensions. Finish inspection or pass force=true to delete permanently.",
         )
-):
     drawing = db.get(Drawing, drawing_id)
     if not drawing:
         raise HTTPException(404, "Drawing not found.")
