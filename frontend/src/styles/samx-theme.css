@@ -1,197 +1,184 @@
 /* SAMX QA LENSE ? Clean Light Dashboard + Dark CAD Workspace */
 :root {
-  --samx-bg: #f8fafc;
-  --samx-surface: #ffffff;
-  --samx-surface-alt: #f1f5f9;
-  --samx-border: #e2e8f0;
-  --samx-border-strong: #cbd5e1;
-  --samx-text: #0f172a;
-  --samx-text-muted: #475569;
-  --samx-primary: #0284c7;
-  --samx-primary-hover: #0369a1;
-  --samx-accent: #6366f1;
+  --bg: #f8fafc !important;
+  --surface: #ffffff !important;
+  --surface-2: #f1f5f9 !important;
+  --panel: #ffffff !important;
+  --card: #ffffff !important;
+  --border: #e2e8f0 !important;
+  --text: #0f172a !important;
+  --muted: #475569 !important;
+  --accent: #0284c7 !important;
+  --primary: #0284c7 !important;
   --samx-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #9333ea 100%);
-  --samx-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --samx-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
-  --samx-radius: 12px;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 html, body, #root {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: var(--samx-bg);
-  color: var(--samx-text);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
-code, pre, .mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+/* Login Screen */
+.login {
+  min-height: 100vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.12), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(147, 51, 234, 0.12), transparent 42%),
+    #f8fafc !important;
 }
 
-/* Clean Light Top Bar & Navigation */
-header, nav, .navbar, .topbar, .app-header {
-  background: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--samx-border) !important;
-  color: var(--samx-text) !important;
-  box-shadow: var(--samx-shadow-sm);
+.login .sheet {
+  width: 100% !important;
+  max-width: 420px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 18px !important;
+  padding: 34px 30px !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12), 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+}
+
+.samx-login-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.samx-login-logo {
+  height: 92px;
+  width: auto;
+  object-fit: contain;
+}
+
+.login .muted {
+  text-align: center !important;
+  color: #475569 !important;
+  margin-bottom: 20px !important;
+}
+
+.login label {
+  color: #1e293b !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+}
+
+/* App Shell, Topbar & Sidebar */
+.app, .shell, .layout, .main, .content, .page {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+header, nav, .topbar, .navbar, .sidebar, aside {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+.topbar, header {
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
 }
 
 .samx-nav-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
 }
 
 .samx-nav-logo {
-  height: 38px;
+  height: 44px;
   width: auto;
   object-fit: contain;
   display: block;
 }
 
-.samx-brand-badge {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(2,132,199,0.12), rgba(147,51,234,0.12));
-  color: #0369a1;
-  border: 1px solid rgba(2,132,199,0.22);
+.sidebar button, .sidebar a, nav button, nav a {
+  color: #334155 !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
 }
 
-/* Clean Light Cards, Panels & Sections */
-.card, .panel, .box, .widget, section[class*="card"], div[class*="card"] {
-  background-color: var(--samx-surface);
-  border: 1px solid var(--samx-border);
-  border-radius: var(--samx-radius);
-  box-shadow: var(--samx-shadow-sm);
-  color: var(--samx-text);
+.sidebar button.active, .sidebar a.active, nav button.active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(99, 102, 241, 0.12)) !important;
+  color: #0284c7 !important;
+  border: 1px solid rgba(2, 132, 199, 0.25) !important;
 }
 
-/* Login Page Polish */
-.samx-login-shell {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.10), transparent 42%),
-    radial-gradient(circle at 85% 85%, rgba(147, 51, 234, 0.10), transparent 42%),
-    #f8fafc !important;
+/* Cards, Panels & Metrics */
+.card, .panel, .sheet, .stat, .tile, .box {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
 }
 
-.samx-login-logo-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.samx-login-logo {
-  height: 76px;
-  width: auto;
-  object-fit: contain;
-}
-
-/* Clean Light Forms & Inputs */
+/* Inputs & Buttons */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea {
-  background-color: #ffffff;
-  color: #0f172a;
-  border: 1px solid var(--samx-border-strong);
-  border-radius: 9px;
-  padding: 9px 12px;
-  font-family: inherit;
-  font-size: 14px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--samx-primary);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
 }
 
-/* Modern Buttons */
-button, .btn {
-  font-family: inherit;
-  font-weight: 600;
-  border-radius: 9px;
-  transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-  cursor: pointer;
-}
-
-button:hover:not(:disabled), .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-button:active:not(:disabled), .btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-button[type="submit"], .btn-primary {
+button.primary, button[type="submit"], .btn-primary {
   background: var(--samx-gradient) !important;
   color: #ffffff !important;
   border: none !important;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important;
 }
 
-/* Clean Light Engineering Inspection Tables */
+/* Clean Light Tables */
 table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: #ffffff;
-  border: 1px solid var(--samx-border);
-  border-radius: var(--samx-radius);
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
   overflow: hidden;
-  box-shadow: var(--samx-shadow-sm);
 }
 
 thead th {
   background: #f1f5f9 !important;
   color: #334155 !important;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--samx-border) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  font-weight: 700 !important;
 }
 
 tbody td {
-  padding: 11px 14px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #0f172a;
-  font-size: 13.5px;
+  color: #0f172a !important;
+  border-bottom: 1px solid #f1f5f9 !important;
 }
 
 tbody tr:hover {
-  background-color: #f8fafc;
+  background: #f8fafc !important;
 }
 
 /* ==========================================================================
    DEDICATED DARK CAD WORKSPACE (BalloonWorkspace)
    ========================================================================== */
 .samx-cad-workspace {
+  min-height: 100vh;
   background-color: #090d16 !important;
   background-image:
-    radial-gradient(rgba(56, 189, 248, 0.13) 1px, transparent 1px),
-    radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.08), transparent 55%) !important;
+    radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.10), transparent 60%) !important;
   background-size: 22px 22px, 100% 100% !important;
   color: #f1f5f9 !important;
 }
@@ -200,33 +187,33 @@ tbody tr:hover {
   position: fixed;
   top: 12px;
   left: 14px;
-  z-index: 60;
+  z-index: 9999;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.86);
+  background: rgba(15, 23, 42, 0.90);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
   pointer-events: none;
 }
 
 .samx-cad-brand-pill img {
-  height: 30px;
+  height: 32px;
   width: auto;
   display: block;
 }
 
 .samx-cad-brand-pill span {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #38bdf8;
   text-transform: uppercase;
-  border-left: 1px solid rgba(148, 163, 184, 0.25);
-  padding-left: 9px;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  padding-left: 10px;
 }
 
 .samx-cad-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -234,41 +221,20 @@ tbody tr:hover {
 .samx-cad-workspace textarea {
   background-color: #0f172a !important;
   color: #f8fafc !important;
-  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border: 1px solid rgba(148, 163, 184, 0.30) !important;
 }
 
 .samx-cad-workspace table {
   background: #0f172a !important;
-  border-color: rgba(148, 163, 184, 0.22) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
 }
 
 .samx-cad-workspace thead th {
   background: #1e293b !important;
   color: #cbd5e1 !important;
-  border-bottom-color: rgba(148, 163, 184, 0.22) !important;
 }
 
 .samx-cad-workspace tbody td {
   color: #e2e8f0 !important;
-  border-bottom-color: rgba(148, 163, 184, 0.12) !important;
-}
-
-.samx-cad-workspace tbody tr:hover {
-  background-color: rgba(30, 41, 59, 0.75) !important;
-}
-
-/* Custom Scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
+  border-bottom-color: rgba(148, 163, 184, 0.14) !important;
 }

@@ -39,6 +39,26 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Q-LENS AI", version="1.3.0", lifespan=lifespan)
+
+from starlette.background import BackgroundTask, BackgroundTasks
+from app.services.cleanup import purge_storage, free_ram
+
+purge_storage(temp_age_sec=0, upload_age_sec=300, keep_uploads=1)
+
+@app.middleware("http")
+async def auto_cleanup_after_heavy_routes(request, call_next):
+    response = await call_next(request)
+    p = request.url.path.lower()
+    if any(k in p for k in ("export", "pdf", "excel", "sahney", "report", "extract", "ocr")):
+        task = BackgroundTask(purge_storage, temp_age_sec=3, upload_age_sec=300, keep_uploads=1)
+        if response.background is None:
+            response.background = task
+        else:
+            tasks = BackgroundTasks()
+            tasks.add_task(response.background)
+            tasks.add_task(task)
+            response.background = tasks
+    return response
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
