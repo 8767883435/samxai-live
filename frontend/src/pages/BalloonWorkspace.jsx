@@ -1705,8 +1705,8 @@ export default function BalloonWorkspace({
                 const bIntensity = Number(prefs.borderIntensity) ?? 1.0;
 
                 return (
-                  <div className="samx-cad-workspace"
-                    key={d.id}
+                  <div
+                      key={d.id}
                     className={`draw-balloon ${selectedId === d.id ? "on" : ""}`}
                     onMouseDown={(e) => onBalloonMouseDown(e, d)}
                     title={`#${d.item_no}: ${d.nominal_text || d.raw_text} (${formatTolText(d)})`}

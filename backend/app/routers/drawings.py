@@ -1,3 +1,4 @@
+import gc
 import io
 import re
 import uuid
@@ -333,7 +334,10 @@ def preview_drawing_page(
             pil_img.save(buf, format="PNG")
             return Response(content=buf.getvalue(), media_type="image/png")
         finally:
-            pdf_doc.close()
+            try:
+                pdf_doc.close()
+            finally:
+                gc.collect()
 
     if ext in {".tif", ".tiff"}:
         with Image.open(path) as img:
