@@ -3,9 +3,9 @@ import { api, download, fetchBlobUrl } from "../api.js";
 
 const DIM_TYPE_LABELS = {
   linear: "Linear",
-  diameter: "Diameter (Ø)",
+  diameter: "Diameter (Ã˜)",
   radius: "Radius (R)",
-  angle: "Angle (°)",
+  angle: "Angle (Â°)",
   thread: "Thread",
   chamfer: "Chamfer",
   gdt: "GD&T",
@@ -41,7 +41,7 @@ function formatTolText(d) {
   if (d.upper_tol !== null && d.upper_tol !== undefined && d.lower_tol !== null && d.lower_tol !== undefined) {
     return `+${d.upper_tol} / ${d.lower_tol}`;
   }
-  return d.tol_source || "—";
+  return d.tol_source || "â€”";
 }
 
 // Compute exact connector endpoints touching the dimension box border and the outer edge of the balloon circle (never overlapping!)
@@ -110,7 +110,7 @@ export default function BalloonWorkspace({
   const [chatMessages, setChatMessages] = useState([
     {
       role: "bot",
-      text: "Hi! Use '✋ Drag PDF' with left-click to move the sheet around, 'Select OCR' or '✨ Magic View OCR' to capture single or multiple dimensions, click any dimension/balloon to open its draggable editor tab, or click '🏷 Title Block' to auto-capture Part Name, Part No, Revision & Material.",
+      text: "Hi! Use 'âœ‹ Drag PDF' with left-click to move the sheet around, 'Select OCR' or 'âœ¨ Magic View OCR' to capture single or multiple dimensions, click any dimension/balloon to open its draggable editor tab, or click 'ðŸ· Title Block' to auto-capture Part Name, Part No, Revision & Material.",
     },
   ]);
 
@@ -379,6 +379,8 @@ export default function BalloonWorkspace({
       );
       return;
     }
+  }
+
   function onBalloonMouseDown(e, dim) {
     if (interactionMode === "crop_ocr") return;
     e.stopPropagation();
@@ -455,6 +457,7 @@ export default function BalloonWorkspace({
       }
       return;
     }
+  }
 
   async function onStageMouseUp() {
     if (draggingBalloonId && activeDrawing) {
@@ -504,7 +507,7 @@ export default function BalloonWorkspace({
           await refreshAll();
           const p = tbRes.parsed || {};
           setMsg(
-            `Title Block Captured: DWG=${p.drawing_no || "—"}, Rev=${p.revision || "—"}, Part=${p.part_no || ""} ${p.part_name || ""}, Mat=${p.material || "—"}`
+            `Title Block Captured: DWG=${p.drawing_no || "â€”"}, Rev=${p.revision || "â€”"}, Part=${p.part_no || ""} ${p.part_name || ""}, Mat=${p.material || "â€”"}`
           );
           setInteractionMode("pan");
         } else {
@@ -525,7 +528,7 @@ export default function BalloonWorkspace({
             setSelectedId(addedList[addedList.length - 1].id);
             setMsg(`Captured ${addedList.length} dimension(s) sequentially!`);
           } else {
-            setMsg("No text detected in selected area—try Magic View OCR or add manually.");
+            setMsg("No text detected in selected areaâ€”try Magic View OCR or add manually.");
           }
         }
         const added = await api(`/drawings/${activeDrawing.id}/dimensions/crop-ocr`, {
@@ -591,7 +594,7 @@ export default function BalloonWorkspace({
       await refreshAll();
       const p = tbRes.parsed || {};
       setMsg(
-        `Auto Title-Block: DWG=${p.drawing_no || activeDrawing.drawing_no || "—"} | Rev=${p.revision || activeDrawing.revision || "—"} | Part=${p.part_no || ""} ${p.part_name || ""} | Mat=${p.material || "—"}`
+        `Auto Title-Block: DWG=${p.drawing_no || activeDrawing.drawing_no || "â€”"} | Rev=${p.revision || activeDrawing.revision || "â€”"} | Part=${p.part_no || ""} ${p.part_name || ""} | Mat=${p.material || "â€”"}`
       );
     } catch (err) {
       setError(err.message);
@@ -611,7 +614,7 @@ export default function BalloonWorkspace({
       onSelectDrawing?.(updated);
       setPreviewReloadKey((k) => k + 1);
       await refreshAll(updated);
-      setMsg(`Rotated & fixed drawing by ${stepDeg}°. OCR ready in this orientation.`);
+      setMsg(`Rotated & fixed drawing by ${stepDeg}Â°. OCR ready in this orientation.`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -716,7 +719,7 @@ export default function BalloonWorkspace({
       const numVal = parseFloat(newValue.replace(/[^0-9.\-]/g, ""));
       let upperTol = null;
       let lowerTol = null;
-      const pmMatch = newTolerance.match(/±\s*([0-9]+(?:\.[0-9]+)?)/);
+      const pmMatch = newTolerance.match(/Â±\s*([0-9]+(?:\.[0-9]+)?)/);
       if (pmMatch) {
         const v = parseFloat(pmMatch[1]);
         upperTol = v;
@@ -751,27 +754,6 @@ export default function BalloonWorkspace({
       await refreshAll();
       if (created?.id) setSelectedId(created.id);
       setMsg("Added new balloon connected to dimension border.");
-      const numVal = parseFloat(newCallout.replace(/[^0-9.\-]/g, ""));
-      await api(`/drawings/${activeDrawing.id}/dimensions`, {
-        method: "POST",
-        body: {
-          page_no: page,
-          quantity: Math.max(1, Number(newQty) || 1),
-          dim_type: newType,
-          nominal_text: newCallout.trim(),
-          nominal: Number.isFinite(numVal) ? numVal : null,
-          tol_type: "general",
-          verified: true,
-          balloon_x: pendingPoint.x,
-          balloon_y: pendingPoint.y,
-        },
-      });
-      setPendingPoint(null);
-      setNewCallout("");
-      setNewQty(1);
-      setInteractionMode("drag_balloon");
-      await refreshAll();
-      setMsg("New numbered border-only balloon added.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -801,7 +783,7 @@ export default function BalloonWorkspace({
         body,
       });
       await refreshAll();
-      setMsg(markVerified === true ? `Balloon #${editDraft.item_no} verified ✓` : `Updated Balloon #${editDraft.item_no}`);
+      setMsg(markVerified === true ? `Balloon #${editDraft.item_no} verified âœ“` : `Updated Balloon #${editDraft.item_no}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -888,6 +870,13 @@ export default function BalloonWorkspace({
       });
       setDims(updated);
       setMsg(`Converted dimensions & tolerances to ${targetUnit.toUpperCase()}.`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function renumberSequential() {
     if (!activeDrawing) return;
     setBusy(true);
@@ -948,11 +937,6 @@ export default function BalloonWorkspace({
   async function exportBalloonedPdf() {
     if (!activeDrawing) return;
     setBusy(true);
-    try {
-      const slug = (activeDrawing.drawing_no || "drawing").replace(/[^A-Za-z0-9_.-]+/g, "_");
-      const rev = (activeDrawing.revision || "0").replace(/[^A-Za-z0-9_.-]+/g, "_");
-      await download(`/drawings/${activeDrawing.id}/reports/ballooned-pdf`, `${slug}_Rev${rev}_Ballooned.pdf`);
-      setMsg("Exported Ballooned PDF.");
     setError("");
     setMsg("");
     try {
@@ -968,9 +952,6 @@ export default function BalloonWorkspace({
     }
   }
 
-  async function exportSahneyExcel() {
-    if (!activeDrawing) return;
-    setBusy(true);
   async function exportInspectionPlanFromWindow() {
     if (!activeDrawing) return;
     setBusy(true);
@@ -1008,13 +989,13 @@ export default function BalloonWorkspace({
       "I can help with: (1) Left-click Hand Drag PDF, (2) Multi-dimension Select/Magic View OCR, (3) Border-only vs filled balloons & line/arrow settings, (4) Auto Title-Block capture, or (5) Lockable OCR Watch List & Tab Size settings.";
     if (low.includes("drag") || low.includes("pan") || low.includes("move")) {
       reply =
-        "Select '✋ Drag PDF' on the floating bar and hold left-click anywhere on the drawing to drag it around smoothly before making manual OCR selections.";
+        "Select 'âœ‹ Drag PDF' on the floating bar and hold left-click anywhere on the drawing to drag it around smoothly before making manual OCR selections.";
     } else if (low.includes("border") || low.includes("arrow") || low.includes("line") || low.includes("fill")) {
       reply =
-        "Open '⚙ Settings' to switch between Border-Only (transparent circle) or Solid Fill, adjust Border Color & Intensity, or choose between a crisp Line or Arrowhead with custom thickness & opacity.";
+        "Open 'âš™ Settings' to switch between Border-Only (transparent circle) or Solid Fill, adjust Border Color & Intensity, or choose between a crisp Line or Arrowhead with custom thickness & opacity.";
     } else if (low.includes("title") || low.includes("part") || low.includes("material") || low.includes("revision")) {
       reply =
-        "Click '🏷 Title Block' on the floating bar (or drag a box over the bottom-right title block) to auto-capture Part Name, Part No, Revision, Drawing No, and Material into the report.";
+        "Click 'ðŸ· Title Block' on the floating bar (or drag a box over the bottom-right title block) to auto-capture Part Name, Part No, Revision, Drawing No, and Material into the report.";
     }
     setChatMessages((prev) => [...prev, { role: "user", text: q }, { role: "bot", text: reply }]);
   }
@@ -1078,7 +1059,7 @@ export default function BalloonWorkspace({
           title="Drag taskbar anywhere"
           style={{ cursor: "grab", padding: "2px 6px", opacity: 0.7, fontWeight: 800 }}
         >
-          ⋮⋮
+          â‹®â‹®
         </span>
 
         <button
@@ -1087,7 +1068,7 @@ export default function BalloonWorkspace({
           onClick={() => setInteractionMode("pan")}
           title="Left-click and drag the PDF anywhere"
         >
-          ✋ Drag PDF
+          âœ‹ Drag PDF
         </button>
 
         <button
@@ -1125,7 +1106,7 @@ export default function BalloonWorkspace({
             setRearrangeOrder([]);
           }}
         >
-          ✨ Magic View OCR
+          âœ¨ Magic View OCR
         </button>
 
         <button
@@ -1134,7 +1115,7 @@ export default function BalloonWorkspace({
           onClick={cutOrPauseActiveAction}
           title="Cut / Pause active OCR selection"
         >
-          {ocrPaused ? "▶ Resume OCR" : "⏸ Cut / Pause"}
+          {ocrPaused ? "â–¶ Resume OCR" : "â¸ Cut / Pause"}
         </button>
 
         <button
@@ -1145,7 +1126,7 @@ export default function BalloonWorkspace({
             setInteractionMode((m) => (m === "rearrange" ? "pan" : "rearrange"));
           }}
         >
-          ⇅ Re-number
+          â‡… Re-number
         </button>
 
         {selectedId && (
@@ -1155,12 +1136,12 @@ export default function BalloonWorkspace({
             style={{ color: "#f87171" }}
             onClick={() => deleteDimensionById(selectedId)}
           >
-            🗑 Delete
+            ðŸ—‘ Delete
           </button>
         )}
 
         <button type="button" className="tool-btn" onClick={() => stepZoomControlled(-1)}>
-          −
+          âˆ’
         </button>
         <span className="zoom-readout" style={{ color: themeStyles.text, minWidth: "42px", textAlign: "center" }}>
           {Math.round(zoom * 100)}%
@@ -1169,11 +1150,11 @@ export default function BalloonWorkspace({
           +
         </button>
         <button type="button" className="tool-btn" onClick={() => setPanOffset({ x: 0, y: 0 })} title="Center drawing">
-          ⌖ Center
+          âŒ– Center
         </button>
 
         <button type="button" className="tool-btn" disabled={busy} onClick={() => rotateDrawingPermanently(90)}>
-          ↻ 90°
+          â†» 90Â°
         </button>
 
         <button
@@ -1188,7 +1169,7 @@ export default function BalloonWorkspace({
           }}
           title="Click to auto-capture bottom-right Title Block (Part Name, Part No, Rev, Material)"
         >
-          🏷 Title Block
+          ðŸ· Title Block
         </button>
 
         <button
@@ -1196,7 +1177,7 @@ export default function BalloonWorkspace({
           className={`tool-btn ${watchListOpen ? "active" : ""}`}
           onClick={() => setWatchListOpen((w) => !w)}
         >
-          📌 OCR List ({dims.length})
+          ðŸ“Œ OCR List ({dims.length})
         </button>
 
         <button
@@ -1212,7 +1193,7 @@ export default function BalloonWorkspace({
           className={`tool-btn ${activeDrawer === "settings" ? "active" : ""}`}
           onClick={() => setActiveDrawer((d) => (d === "settings" ? null : "settings"))}
         >
-          ⚙ Settings
+          âš™ Settings
         </button>
 
         <button
@@ -1220,7 +1201,7 @@ export default function BalloonWorkspace({
           className={`tool-btn ${chatOpen ? "active" : ""}`}
           onClick={() => setChatOpen((c) => !c)}
         >
-          💬 Help
+          ðŸ’¬ Help
         </button>
 
         {activeDrawing && (
@@ -1235,13 +1216,13 @@ export default function BalloonWorkspace({
               }}
               title="Convert dimension values & tolerances between Inch and mm"
             >
-              ⇄ {(dims[0]?.unit || "mm").toLowerCase() === "in" ? "To mm" : "To Inch"}
+              â‡„ {(dims[0]?.unit || "mm").toLowerCase() === "in" ? "To mm" : "To Inch"}
             </button>
             <button type="button" className="tool-btn" disabled={busy} onClick={exportSahneyExcel}>
-              📊 Excel
+              ðŸ“Š Excel
             </button>
             <button type="button" className="tool-btn" disabled={busy} onClick={exportBalloonedPdf}>
-              📄 PDF
+              ðŸ“„ PDF
             </button>
           </>
         )}
@@ -1255,7 +1236,7 @@ export default function BalloonWorkspace({
               if (window.opener) window.close();
             }}
           >
-            ✕ Close
+            âœ• Close
           </button>
         )}
       </div>
@@ -1295,7 +1276,7 @@ export default function BalloonWorkspace({
             style={{ width: "110px" }}
             value={newValue}
             onChange={(e) => setNewValue(e.target.value)}
-            placeholder="Value (Ø20)"
+            placeholder="Value (Ã˜20)"
             autoFocus
             required
           />
@@ -1304,7 +1285,7 @@ export default function BalloonWorkspace({
             style={{ width: "115px" }}
             value={newTolerance}
             onChange={(e) => setNewTolerance(e.target.value)}
-            placeholder="Tol (±0.05)"
+            placeholder="Tol (Â±0.05)"
           />
           <input
             className="mini-input"
@@ -1354,7 +1335,7 @@ export default function BalloonWorkspace({
             title="Drag this dimension OCR tab anywhere"
           >
             <strong>
-              ⋮⋮ Balloon #{editDraft.item_no} {editDraft.verified ? "(Verified ✓)" : "(Unverified)"}
+              â‹®â‹® Balloon #{editDraft.item_no} {editDraft.verified ? "(Verified âœ“)" : "(Unverified)"}
             </strong>
             <div style={{ display: "flex", gap: "4px" }} onMouseDown={(e) => e.stopPropagation()}>
               <button
@@ -1362,7 +1343,7 @@ export default function BalloonWorkspace({
                 className={`tool-btn ${editDraft.verified ? "active" : ""}`}
                 onClick={() => saveSelectedDimension(!editDraft.verified)}
               >
-                {editDraft.verified ? "✓ Verified" : "Verify"}
+                {editDraft.verified ? "âœ“ Verified" : "Verify"}
               </button>
               <button
                 type="button"
@@ -1373,7 +1354,7 @@ export default function BalloonWorkspace({
                 Delete
               </button>
               <button type="button" className="tool-btn" onClick={() => setSelectedId(null)}>
-                ✕
+                âœ•
               </button>
             </div>
           </div>
@@ -1477,7 +1458,7 @@ export default function BalloonWorkspace({
               cursor: watchListLocked ? "default" : "grab",
             }}
           >
-            <strong>{watchListLocked ? "🔒" : "⋮⋮"} All OCR List ({dims.length})</strong>
+            <strong>{watchListLocked ? "ðŸ”’" : "â‹®â‹®"} All OCR List ({dims.length})</strong>
             <div style={{ display: "flex", gap: "4px" }} onMouseDown={(e) => e.stopPropagation()}>
               <button
                 type="button"
@@ -1488,7 +1469,7 @@ export default function BalloonWorkspace({
                 {watchListLocked ? "Locked" : "Lock"}
               </button>
               <button type="button" className="tool-btn" onClick={() => setWatchListOpen(false)}>
-                ✕
+                âœ•
               </button>
             </div>
           </div>
@@ -1510,14 +1491,14 @@ export default function BalloonWorkspace({
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <strong>
-                      #{d.item_no} • {d.nominal_text || d.raw_text || "—"} {d.verified ? "✓" : ""}
+                      #{d.item_no} â€¢ {d.nominal_text || d.raw_text || "â€”"} {d.verified ? "âœ“" : ""}
                     </strong>
                     <div style={{ display: "flex", gap: "3px" }} onClick={(e) => e.stopPropagation()}>
                       <button type="button" className="tool-btn" onClick={() => moveRow(idx, -1)}>
-                        ↑
+                        â†‘
                       </button>
                       <button type="button" className="tool-btn" onClick={() => moveRow(idx, 1)}>
-                        ↓
+                        â†“
                       </button>
                       <button
                         type="button"
@@ -1525,7 +1506,7 @@ export default function BalloonWorkspace({
                         style={{ color: "#f87171" }}
                         onClick={() => deleteDimensionById(d.id)}
                       >
-                        ✕
+                        âœ•
                       </button>
                     </div>
                   </div>
@@ -1733,7 +1714,7 @@ export default function BalloonWorkspace({
           </div>
         ) : (
           <div className="viewer-empty" style={{ textAlign: "center" }}>
-            <p>{error ? error : "Loading drawing sheet…"}</p>
+            <p>{error ? error : "Loading drawing sheetâ€¦"}</p>
             <button type="button" className="tool-btn" onClick={() => setPreviewReloadKey((k) => k + 1)}>
               Retry Loading Sheet
             </button>
@@ -1764,7 +1745,7 @@ export default function BalloonWorkspace({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
             <strong>Custom Tolerance Chart (JPG)</strong>
             <button type="button" className="tool-btn" onClick={() => setActiveDrawer(null)}>
-              ✕ Close
+              âœ• Close
             </button>
           </div>
           <p style={{ fontSize: "12px", opacity: 0.8 }}>
@@ -1790,7 +1771,7 @@ export default function BalloonWorkspace({
               <ul>
                 {tolRules.map((r, i) => (
                   <li key={i}>
-                    {r.min_val} – {r.max_val} mm: +{r.upr_tol} / -{r.lwr_tol}
+                    {r.min_val} â€“ {r.max_val} mm: +{r.upr_tol} / -{r.lwr_tol}
                   </li>
                 ))}
               </ul>
@@ -1828,7 +1809,7 @@ export default function BalloonWorkspace({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
             <strong>Studio Settings & Customization</strong>
             <button type="button" className="tool-btn" onClick={() => setActiveDrawer(null)}>
-              ✕ Close
+              âœ• Close
             </button>
           </div>
 
@@ -2019,7 +2000,7 @@ export default function BalloonWorkspace({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", borderBottom: `1px solid ${themeStyles.border}` }}>
             <strong>Q-LENS AI Help Assistant</strong>
             <button type="button" className="tool-btn" onClick={() => setChatOpen(false)}>
-              ✕
+              âœ•
             </button>
           </div>
           <div style={{ maxHeight: "210px", overflowY: "auto", padding: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -2048,402 +2029,6 @@ export default function BalloonWorkspace({
               Send
             </button>
           </form>
-  return (
-    <section>
-      <div className="page-head">
-        <h1>{isPopupWindow ? "Drawing Ballooning & Export Window" : "Ballooning Workspace"}</h1>
-        <div className="btn-row" style={{ marginTop: 0 }}>
-          {activeDrawing && (
-            <>
-              <button type="button" className="primary" disabled={busy} onClick={exportBalloonedPdf}>
-                Export Ballooned PDF
-              </button>
-              <button type="button" className="primary" disabled={busy} onClick={exportInspectionPlanFromWindow}>
-                Export Inspection Plan
-              </button>
-              <button
-                type="button"
-                className="secondary"
-                disabled={busy}
-                onClick={() => templateInputRef.current?.click()}
-              >
-                {activeDrawing.template_filename ? `Template: ${activeDrawing.template_filename}` : "Upload Excel Template"}
-              </button>
-              <input
-                ref={templateInputRef}
-                type="file"
-                accept=".xlsx"
-                style={{ display: "none" }}
-                onChange={(e) => {
-                  handleUploadTemplate(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </>
-          )}
-          {!isPopupWindow && (
-            <>
-              <select
-                aria-label="Select active drawing"
-                style={{ width: "auto", minWidth: "210px" }}
-                value={activeDrawing?.id || ""}
-                onChange={(e) => {
-                  const found = drawings.find((d) => d.id === Number(e.target.value));
-                  if (found) onSelectDrawing(found);
-                }}
-              >
-                {drawings.length === 0 && <option value="">No drawings uploaded</option>}
-                {drawings.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.drawing_no || d.original_filename} (Rev {d.revision || "0"})
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="secondary" onClick={onOpenLibrary}>
-                Drawing Library
-              </button>
-            </>
-          )}
-          {isPopupWindow && onClosePopup && (
-            <button type="button" className="secondary" onClick={onClosePopup}>
-              Close Window
-            </button>
-          )}
-        </div>
-      </div>
-
-      {!activeDrawing ? (
-        <div className="sheet pad">
-          <p className="muted">Select or upload a drawing to begin ballooning.</p>
-        </div>
-      ) : (
-        <div className="workspace-extract">
-          <div className="sheet viewer-card">
-            <div className="viewer-bar">
-              <div className="viewer-group">
-                <button
-                  type="button"
-                  className={`tool-btn ${interactionMode === "drag_balloon" ? "active" : ""}`}
-                  onClick={() => setInteractionMode("drag_balloon")}
-                >
-                  Move Balloons
-                </button>
-                <button
-                  type="button"
-                  className={`tool-btn ${interactionMode === "crop_ocr" ? "active" : ""}`}
-                  onClick={() => {
-                    setInteractionMode("crop_ocr");
-                    setPendingPoint(null);
-                  }}
-                >
-                  Drag-Select Auto-OCR
-                </button>
-                <button
-                  type="button"
-                  className={`tool-btn ${interactionMode === "place_balloon" ? "active" : ""}`}
-                  onClick={() => {
-                    setInteractionMode("place_balloon");
-                    setPendingPoint(null);
-                  }}
-                >
-                  + Manual Balloon
-                </button>
-                <button type="button" className="tool-btn" disabled={busy} onClick={renumberSequential}>
-                  Renumber 1…N
-                </button>
-                <button type="button" className="tool-btn" disabled={busy} onClick={reExtractAndBalloon}>
-                  Auto-Extract All
-                </button>
-              </div>
-
-              <div className="viewer-group">
-                <label style={{ flexDirection: "row", alignItems: "center", gap: ".35rem", margin: 0, fontSize: ".8rem" }}>
-                  Size
-                  <input
-                    type="range"
-                    min="18"
-                    max="42"
-                    value={balloonSize}
-                    onChange={(e) => handleSizeChange(e.target.value)}
-                    style={{ width: "64px", padding: 0 }}
-                  />
-                </label>
-                <button type="button" className="tool-btn" onClick={() => setShowBoxes((b) => !b)}>
-                  {showBoxes ? "Hide Boxes" : "Show Boxes"}
-                </button>
-                <button type="button" className="tool-btn" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}>
-                  −
-                </button>
-                <span className="zoom-readout">{Math.round(zoom * 100)}%</span>
-                <button type="button" className="tool-btn" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}>
-                  +
-                </button>
-              </div>
-            </div>
-
-            {pendingPoint && (
-              <form
-                onSubmit={createPlacedBalloon}
-                style={{
-                  display: "flex",
-                  gap: ".5rem",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  padding: ".55rem .75rem",
-                  background: "#FBF3F1",
-                  borderBottom: "1px solid #E5B8B2",
-                }}
-              >
-                <strong style={{ fontSize: ".85rem" }}>Balloon #{dims.length + 1}:</strong>
-                <input
-                  className="mini-input"
-                  style={{ width: "62px" }}
-                  type="number"
-                  min="1"
-                  value={newQty}
-                  onChange={(e) => setNewQty(e.target.value)}
-                  title="Quantity (e.g. 2 for 2X)"
-                />
-                <select
-                  className="mini-input"
-                  style={{ width: "auto" }}
-                  value={newType}
-                  onChange={(e) => setNewType(e.target.value)}
-                >
-                  {Object.entries(DIM_TYPE_LABELS).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="mini-input"
-                  style={{ width: "160px" }}
-                  value={newCallout}
-                  onChange={(e) => setNewCallout(e.target.value)}
-                  placeholder="Dimension e.g. Ø20 or 20"
-                  autoFocus
-                  required
-                />
-                <button type="submit" className="primary" style={{ padding: ".3rem .7rem" }} disabled={busy}>
-                  Add
-                </button>
-                <button type="button" className="link" onClick={() => setPendingPoint(null)}>
-                  Cancel
-                </button>
-              </form>
-            )}
-
-            <div
-              className={`viewer-stage ${interactionMode === "crop_ocr" || interactionMode === "place_balloon" ? "placing" : ""}`}
-              style={{ overflow: "auto", padding: ".75rem" }}
-              onMouseMove={onStageMouseMove}
-              onMouseUp={onStageMouseUp}
-              onMouseLeave={onStageMouseUp}
-            >
-              {previewUrl ? (
-                <div
-                  ref={canvasRef}
-                  className="sheet-canvas"
-                  onMouseDown={onCanvasMouseDown}
-                  style={{
-                    width: `${zoom * 100}%`,
-                    maxWidth: zoom === 1 ? "100%" : "none",
-                  }}
-                >
-                  <img
-                    src={previewUrl}
-                    alt="Ballooned engineering drawing"
-                    style={{ width: "100%", height: "auto" }}
-                  />
-
-                  {/* Leader lines connecting dimension boxes to balloon circles */}
-                  <svg
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      width: "100%",
-                      height: "100%",
-                      pointerEvents: "none",
-                    }}
-                  >
-                    {pageDims.map((d) => {
-                      if (
-                        d.bbox_x === null ||
-                        d.bbox_y === null ||
-                        d.balloon_x === null ||
-                        d.balloon_y === null
-                      ) {
-                        return null;
-                      }
-                      const bx1 = (d.bbox_x + (d.bbox_w || 0.03)) * 100;
-                      const byMid = (d.bbox_y + (d.bbox_h || 0.02) / 2) * 100;
-                      const cx = d.balloon_x * 100;
-                      const cy = d.balloon_y * 100;
-                      const strokeCol = d.verified ? "#2F7D5B" : "#C93A28";
-                      return (
-                        <line
-                          key={`ln-${d.id}`}
-                          x1={bx1}
-                          y1={byMid}
-                          x2={cx}
-                          y2={cy}
-                          stroke={strokeCol}
-                          strokeWidth="0.22"
-                        />
-                      );
-                    })}
-                  </svg>
-
-                  {pageDims.map((d) => (
-                    <div key={d.id}>
-                      {showBoxes && d.bbox_x !== null && d.bbox_y !== null && (
-                        <div
-                          className={`dim-highlight ${d.verified ? "ok" : ""} ${selectedId === d.id ? "on" : ""}`}
-                          style={{
-                            left: `${d.bbox_x * 100}%`,
-                            top: `${d.bbox_y * 100}%`,
-                            width: `${(d.bbox_w || 0.03) * 100}%`,
-                            height: `${(d.bbox_h || 0.02) * 100}%`,
-                          }}
-                        />
-                      )}
-
-                      {d.balloon_x !== null && d.balloon_y !== null && (
-                        <div
-                          className={`draw-balloon ${d.verified ? "ok" : ""} ${selectedId === d.id ? "on" : ""}`}
-                          onMouseDown={(e) => onBalloonMouseDown(e, d)}
-                          title={`#${d.item_no}: ${(d.quantity || 1) > 1 ? `${d.quantity}x ` : ""}${d.nominal_text || d.raw_text}`}
-                          style={{
-                            left: `${d.balloon_x * 100}%`,
-                            top: `${d.balloon_y * 100}%`,
-                            width: `${balloonSize}px`,
-                            height: `${balloonSize}px`,
-                            fontSize: `${Math.max(10, Math.round(balloonSize * 0.46))}px`,
-                          }}
-                        >
-                          {d.item_no}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-
-                  {activeCropRect && (
-                    <div
-                      className="crop-box-live"
-                      style={{
-                        left: `${activeCropRect.left}%`,
-                        top: `${activeCropRect.top}%`,
-                        width: `${activeCropRect.width}%`,
-                        height: `${activeCropRect.height}%`,
-                      }}
-                    />
-                  )}
-                </div>
-              ) : (
-                <div className="viewer-empty">Loading drawing sheet…</div>
-              )}
-            </div>
-          </div>
-
-          <div className="sheet pad">
-            <div className="page-head" style={{ marginBottom: ".5rem" }}>
-              <h2 style={{ margin: 0 }}>Ballooned Dimension & Note Table ({dims.length})</h2>
-              {(activeDrawing.page_count || 1) > 1 && (
-                <div className="viewer-group">
-                  <button type="button" className="tool-btn" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                    Prev Page
-                  </button>
-                  <span className="zoom-readout">
-                    {page}/{activeDrawing.page_count}
-                  </span>
-                  <button
-                    type="button"
-                    className="tool-btn"
-                    disabled={page >= activeDrawing.page_count}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    Next Page
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <p className="muted" style={{ fontSize: ".83rem", marginTop: 0 }}>
-              Use <strong>Drag-Select Auto-OCR</strong> to drag a box over any uncaptured dimension or note—OCR runs automatically and adds it with a sequential balloon.
-            </p>
-
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-            {msg && (
-              <p className="ok" role="status">
-                {msg}
-              </p>
-            )}
-
-            {dims.length === 0 ? (
-              <p className="muted">
-                No balloons yet. Click <strong>Auto-Extract All</strong> above the drawing to capture all dimensions and notes automatically.
-              </p>
-            ) : (
-              <table>
-                <thead>
-                  <tr>
-                    <th>Balloon</th>
-                    <th>Qty</th>
-                    <th>Type</th>
-                    <th>Dimension / Note</th>
-                    <th>Tolerance</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {dims.map((d) => (
-                    <tr
-                      key={d.id}
-                      onClick={() => {
-                        setSelectedId(d.id);
-                        if (d.page_no !== page) setPage(d.page_no);
-                      }}
-                      className={selectedId === d.id ? "row-on" : ""}
-                    >
-                      <td>
-                        <span className={`balloon-sm ${d.verified ? "ok" : ""}`}>{d.item_no}</span>
-                      </td>
-                      <td className="num">{d.quantity || 1}x</td>
-                      <td>
-                        <span className="badge">{DIM_TYPE_LABELS[d.dim_type] || d.dim_type}</span>
-                      </td>
-                      <td>
-                        <strong>{d.nominal_text || d.raw_text}</strong>
-                        {d.unit && d.dim_type !== "note" && d.dim_type !== "angle" ? ` ${d.unit}` : ""}
-                        {d.zone_or_note && (
-                          <div className="muted" style={{ fontSize: ".75rem" }}>
-                            {d.zone_or_note}
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        {d.upper_tol !== null && d.lower_tol !== null
-                          ? `+${d.upper_tol} / ${d.lower_tol}`
-                          : d.tol_source || "—"}
-                      </td>
-                      <td className="acts" onClick={(e) => e.stopPropagation()}>
-                        <button className="link danger" onClick={() => deleteItem(d)}>
-                          Remove
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
         </div>
       )}
     </section>
