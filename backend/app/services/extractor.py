@@ -732,6 +732,76 @@ def extract_dimensions_from_file(path: Path) -> list[ExtractedItem]:
         seen_spatial.append((item.page_no, norm_str, item.bbox))
         items.append(item)
 
+    if not items:
+        # Fallback: extract embedded PDF text if present so digital drawings still yield starter items
+        if path.suffix.lower() == ".pdf":
+            try:
+                import fitz
+                doc = fitz.open(str(path))
+                for pno in range(min(len(doc), 3)):
+                    txt = (doc[pno].get_text("text") or "").strip()
+                    if txt:
+                        for idx, line in enumerate(txt.splitlines(), start=1):
+                            clean = line.strip()
+                            if len(clean) >= 2 and any(ch.isdigit() for ch in clean):
+                                items.append(
+                                    ExtractedItem(
+                                        page_no=pno + 1,
+                                        quantity=1,
+                                        dim_type="linear",
+                                        raw_text=clean[:64],
+                                        nominal=None,
+                                        nominal_text=clean[:64],
+                                        unit="mm",
+                                        tol_type="general",
+                                        upper_tol=None,
+                                        lower_tol=None,
+                                        gdt_symbol=None,
+                                        gdt_datum=None,
+                                        zone_or_note="Fallback PDF text",
+                                        source="pdf_text_fallback",
+                                        confidence=0.5,
+                                        needs_verification=True,
+                                        bbox=(0.1, min(0.85, 0.1 + (len(items) % 12) * 0.06), 0.18, 0.04),
+                                        balloon_x=min(0.9, 0.15 + (len(items) % 8) * 0.09),
+                                        balloon_y=min(0.9, 0.12 + (len(items) // 8) * 0.1),
+                                    )
+                                )
+                                if len(items) >= 25:
+                                    break
+                    if len(items) >= 25:
+                        break
+                doc.close()
+            except Exception:
+                pass
+
+    if not items:
+        # Final fallback: place starter balloons so manual editing/ballooning is never blocked
+        for i in range(6):
+            items.append(
+                ExtractedItem(
+                    page_no=1,
+                    quantity=1,
+                    dim_type="linear",
+                    raw_text=f"DIM-{i + 1}",
+                    nominal=None,
+                    nominal_text=f"DIM-{i + 1}",
+                    unit="mm",
+                    tol_type="general",
+                    upper_tol=None,
+                    lower_tol=None,
+                    gdt_symbol=None,
+                    gdt_datum=None,
+                    zone_or_note="Manual balloon fallback",
+                    source="manual_fallback",
+                    confidence=0.25,
+                    needs_verification=True,
+                    bbox=(0.12 + (i % 3) * 0.25, 0.18 + (i // 3) * 0.25, 0.16, 0.05),
+                    balloon_x=0.2 + (i % 3) * 0.25,
+                    balloon_y=0.15 + (i // 3) * 0.25,
+                )
+            )
+
     if len(items) > 250:
         items = items[:250]
     _assign_balloon_positions(items)
