@@ -227,35 +227,52 @@ def delete_drawing(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ):
-    dim_count = len(db.scalars(select(DrawingDimension).where(DrawingDimension.drawing_id == drawing_id)).all())
-    if not force and dim_count > 0:
-        raise HTTPException(
-            409,
-            f"Drawing has {dim_count} captured balloons/dimensions. Keep drawing or pass force=true to delete.",
-        )
-    drawing = db.get(Drawing, drawing_id)
-    if not drawing:
-        raise HTTPException(404, "Drawing not found.")
-    children = db.scalars(select(Drawing).where(Drawing.revision_of_id == drawing.id)).all()
-    for ch in children:
-        ch.revision_of_id = drawing.revision_of_id
+    try:
+        drawing = db.get(Drawing, drawing_id)
+        if not drawing:
+            raise HTTPException(404, "Drawing not found.")
 
-    label = f"{drawing.drawing_no or drawing.original_filename} (Rev {drawing.revision})"
-    stored = drawing.file_path
-    db.delete(drawing)
-    db.commit()
+        dims = db.scalars(select(DrawingDimension).where(DrawingDimension.drawing_id == drawing_id)).all()
+        if not force and len(dims) > 0:
+            raise HTTPException(
+                409,
+                f"Drawing has {len(dims)} captured balloons/dimensions. Keep drawing or pass force=true to delete.",
+            )
 
-    # Uploaded files remain on disk unless delete_file=true is explicitly requested
-    if delete_file and stored:
-        target = (UPLOAD_DIR / stored).resolve()
-        if target.parent == UPLOAD_DIR.resolve() and target.is_file():
-            try:
-                target.unlink()
-            except OSError:
-                pass
+        for d in dims:
+            db.delete(d)
 
-    log_activity(db, admin, "drawing_deleted", label)
-    return {"ok": True, "deleted_id": drawing_id, "file_kept": not delete_file}
+        children = db.scalars(select(Drawing).where(Drawing.revision_of_id == drawing.id)).all()
+        for ch in children:
+            ch.revision_of_id = drawing.revision_of_id
+
+        label = f"{drawing.drawing_no or drawing.original_filename} (Rev {drawing.revision})"
+        stored = drawing.file_path
+        db.delete(drawing)
+        db.commit()
+
+        if delete_file and stored:
+            target = (UPLOAD_DIR / stored).resolve()
+            if target.parent == UPLOAD_DIR.resolve() and target.is_file():
+                try:
+                    target.unlink()
+                except OSError:
+                    pass
+
+        try:
+            log_activity(db, admin, "drawing_deleted", label)
+        except Exception:
+            db.rollback()
+
+        return {"ok": True, "deleted_id": drawing_id, "file_kept": not delete_file}
+    except HTTPException:
+        raise
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(400, f"Could not delete drawing: {exc}")
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(500, f"Delete drawing error: {exc}")
 
 @router.get("/{drawing_id}/revisions", response_model=list[DrawingOut])
 def drawing_revisions(drawing_id: int, db: Session = Depends(get_db), _: User = Depends(current_user)):
