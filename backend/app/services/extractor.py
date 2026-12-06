@@ -806,4 +806,50 @@ def extract_dimensions_from_file(path: Path) -> list[ExtractedItem]:
         items = items[:250]
     _assign_balloon_positions(items)
     gc.collect()
+    _spread_balloons(items)
+    if len(items) > 400:
+        items = items[:400]
+    gc.collect()
     return items
+
+
+def _classify_dimension_kind(text: str) -> str:
+    t = (text or '').strip().lower()
+    if '\u00b0' in t or 'deg' in t or 'angle' in t:
+        return 'angular'
+    if 'chamfer' in t or 'x45' in t:
+        return 'chamfer'
+    if '\u00f8' in t or '\u03c6' in t or 'dia' in t:
+        return 'diameter'
+    if 'rad' in t:
+        return 'radius'
+    if any(ch in t for ch in ['\u00b1', '\u2316', '\u25ce', '\u22a5', '\u2225']):
+        return 'tolerance_gdt'
+    return 'linear'
+
+
+def _spread_balloons(items: list) -> None:
+    used = []
+    for idx, it in enumerate(items):
+        bx = getattr(it, 'balloon_x', None)
+        by = getattr(it, 'balloon_y', None)
+        if bx is None or by is None:
+            bbox = getattr(it, 'bbox', None)
+            if bbox and len(bbox) >= 4:
+                bx = min(0.94, max(0.06, float(bbox[0]) + float(bbox[2]) + 0.03))
+                by = min(0.94, max(0.06, float(bbox[1])))
+            else:
+                bx = min(0.92, 0.12 + (idx % 8) * 0.10)
+                by = min(0.92, 0.12 + ((idx // 8) % 8) * 0.10)
+        for _ in range(12):
+            if any(abs(bx - ux) < 0.035 and abs(by - uy) < 0.035 for ux, uy in used):
+                bx = 0.08 + ((bx + 0.07) % 0.84)
+                by = 0.08 + ((by + 0.04) % 0.84)
+            else:
+                break
+        used.append((bx, by))
+        try:
+            it.balloon_x = round(float(bx), 4)
+            it.balloon_y = round(float(by), 4)
+        except Exception:
+            pass

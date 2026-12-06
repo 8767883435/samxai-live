@@ -19,7 +19,7 @@ except Exception:
 
 from ..config import ALLOWED_EXTENSIONS, MAX_UPLOAD_MB, UPLOAD_DIR
 from ..database import get_db
-from ..models import DRAWING_STATUSES, Drawing, User, utcnow
+from ..models import DRAWING_STATUSES, Drawing, User, utcnow, InspectionPlanItem
 from ..schemas import DrawingOut, DrawingUpdate
 from ..security import current_user, log_activity, require_admin
 from ..services.tolerance import resolve_dimension_tolerance
@@ -239,6 +239,11 @@ def delete_drawing(
                 f"Drawing has {len(dims)} captured balloons/dimensions. Keep drawing or pass force=true to delete.",
             )
 
+        try:
+            for pi in db.scalars(select(InspectionPlanItem).where(InspectionPlanItem.drawing_id == drawing_id)).all():
+                db.delete(pi)
+        except Exception:
+            pass
         for d in dims:
             db.delete(d)
 
